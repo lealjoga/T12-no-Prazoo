@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>T12 no prazo — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0e0e11;
+      --surface: #18181d;
+      --surface2: #222228;
+      --border: #2e2e38;
+      --accent: #c8f135;
+      --accent2: #ff6b35;
+      --accent3: #5b8dee;
+      --text: #f0f0f5;
+      --muted: #7a7a8e;
+      --red: #ff4d6d;
+      --yellow: #ffd166;
+      --green: #c8f135;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200,241,53,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: glowDrift 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowDrift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(120px, 80px); }
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3rem 3.5rem;
+      border-right: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .logo span { color: var(--accent); }
+
+    .left-content { animation: fadeUp 0.7s 0.1s ease both; }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 4vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      margin-bottom: 1.5rem;
+    }
+    .headline .accent { color: var(--accent); }
+
+    .subtext {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 360px;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2.5rem;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .feature-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .feature-pill .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+
+    /* ROLES CARD */
+    .roles-info {
+      margin-top: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .roles-info-title {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.9rem;
+    }
+    .role-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+    .role-row:last-child { margin-bottom: 0; }
+    .role-badge {
+      font-size: 0.6rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+    .role-badge.mod { background: rgba(200,241,53,0.12); color: var(--accent); border: 1px solid rgba(200,241,53,0.3); }
+    .role-badge.aluno { background: rgba(91,141,238,0.12); color: var(--accent3); border: 1px solid rgba(91,141,238,0.3); }
+    .role-desc { font-size: 0.7rem; color: var(--muted); line-height: 1.5; }
+
+    .left-footer {
+      font-size: 0.62rem;
+      color: var(--muted);
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      width: 480px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 3.5rem;
+      position: relative;
+      z-index: 1;
+      background: rgba(14,14,17,0.6);
+      overflow-y: auto;
+    }
+
+    .success-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 10;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .success-overlay.show { display: flex; animation: fadeUp 0.4s ease both; }
+    .success-circle {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(200,241,53,0.12);
+      border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; color: var(--accent);
+    }
+    .success-text { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+    .success-sub { font-size: 0.72rem; color: var(--muted); }
+    .success-role {
+      font-size: 0.68rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      margin-top: 0.2rem;
+    }
+    .success-role.mod { background: rgba(200,241,53,0.1); color: var(--accent); border: 1px solid rgba(200,241,53,0.25); }
+    .success-role.aluno { background: rgba(91,141,238,0.1); color: var(--accent3); border: 1px solid rgba(91,141,238,0.25); }
+
+    .form-header {
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s 0.15s ease both;
+    }
+    .form-header-label {
+      font-size: 0.63rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.6rem;
+    }
+    .form-header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .form-header-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* ROLE SELECTOR */
+    .role-selector {
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.5s 0.18s ease both;
+    }
+    .role-selector-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .role-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .role-option {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .role-option:hover { border-color: var(--muted); }
+    .role-option.selected-mod { border-color: var(--accent); background: rgba(200,241,53,0.06); }
+    .role-option.selected-aluno { border-color: var(--accent3); background: rgba(91,141,238,0.06); }
+    .role-icon {
+      font-size: 1rem;
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .role-icon.mod { background: rgba(200,241,53,0.12); }
+    .role-icon.aluno { background: rgba(91,141,238,0.12); }
+    .role-text-wrap { background: rgba(91,141,238,0.12); }
+    .role-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .role-hint { font-size: 0.6rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* Auth Tabs */
+    .auth-tabs {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.55rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .auth-tab.active { background: var(--surface2); color: var(--text); }
+    .auth-tab:hover:not(.active) { color: var(--text); }
+
+    /* Error */
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,77,109,0.1);
+      border: 1px solid rgba(255,77,109,0.25);
+      border-radius: 7px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.75rem;
+      color: var(--red);
+      margin-bottom: 1rem;
+      animation: fadeUp 0.2s ease both;
+    }
+    .error-msg.show { display: flex; }
+
+    .form-group {
+      margin-bottom: 1rem;
+      animation: fadeUp 0.5s ease both;
+    }
+    .form-group:nth-child(1) { animation-delay: 0.25s; }
+    .form-group:nth-child(2) { animation-delay: 0.3s; }
+    .form-group:nth-child(3) { animation-delay: 0.35s; }
+
+    label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 0.85rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      pointer-events: none;
+      transition: color 0.15s;
+      z-index: 1;
+    }
+    .input-wrap:focus-within .input-icon { color: var(--accent); }
+
+    input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.85rem 0.75rem 2.4rem;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      outline: none;
+      transition: all 0.18s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      background: var(--surface2);
+      box-shadow: 0 0 0 3px rgba(200,241,53,0.06);
+    }
+    input::placeholder { color: var(--muted); opacity: 0.6; }
+
+    /* Mod password field highlight */
+    input.mod-focus:focus {
+      border-color: var(--accent);
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-top: 0.35rem;
+      transition: color 0.15s;
+    }
+    .forgot:hover { color: var(--accent); }
+
+    /* Moderador key hint */
+    .mod-key-hint {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(200,241,53,0.06);
+      border: 1px solid rgba(200,241,53,0.2);
+      border-radius: 7px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.68rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .mod-key-hint.show { display: flex; }
+    .mod-key-hint span { opacity: 0.7; }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #0e0e11;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0.03em;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover { background: #d9ff50; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+    .or-divider {
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin: 1rem 0;
+      position: relative;
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: var(--border);
+    }
+    .or-divider::before { left: 0; }
+    .or-divider::after { right: 0; }
+
+    .btn-ghost-full {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-ghost-full:hover { border-color: var(--text); color: var(--text); }
+
+    .signup-link {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 1.2rem;
+    }
+    .signup-link a { color: var(--accent); text-decoration: none; }
+    .signup-link a:hover { text-decoration: underline; }
+
+    /* TICKER */
+    .ticker {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--border);
+      background: rgba(14,14,17,0.9);
+      backdrop-filter: blur(8px);
+      padding: 0.5rem 0;
+      overflow: hidden;
+      z-index: 50;
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 3rem;
+      white-space: nowrap;
+      animation: ticker 20s linear infinite;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .ticker-inner span { color: var(--accent); margin-right: 0.3rem; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TABLET (≤900px) ── */
+    @media (max-width: 900px) {
+      body { flex-direction: column; overflow: auto; }
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 2rem;
+        flex: none;
+      }
+      .right-panel { width: 100%; padding: 2.5rem 2rem; }
+      .headline { font-size: 2.2rem; }
+      .roles-info { display: none; }
+    }
+
+    /* ── MOBILE (≤600px) ── */
+    @media (max-width: 600px) {
+      body { flex-direction: column; overflow-y: auto; }
+
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 1.4rem 1.2rem 1.2rem;
+        flex: none;
+        justify-content: flex-start;
+        gap: 1.2rem;
+      }
+      .left-footer { display: none; }
+      .logo { font-size: 1.25rem; }
+      .eyebrow { font-size: 0.6rem; margin-bottom: 0.8rem; }
+      .headline {
+        font-size: 1.8rem;
+        letter-spacing: -1px;
+        margin-bottom: 0.8rem;
+      }
+      .subtext { font-size: 0.72rem; max-width: 100%; }
+      .features { gap: 0.4rem; margin-top: 1.2rem; }
+      .feature-pill { font-size: 0.62rem; padding: 0.3rem 0.7rem; }
+      .roles-info { display: none; }
+
+      .right-panel {
+        width: 100%;
+        padding: 1.8rem 1.2rem 5rem;
+        overflow-y: auto;
+        background: var(--bg);
+      }
+
+      .form-header { margin-bottom: 1.4rem; }
+      .form-header-title { font-size: 1.3rem; }
+      .form-header-sub { font-size: 0.7rem; }
+
+      .role-option { padding: 0.7rem 0.75rem; gap: 0.5rem; }
+      .role-icon { width: 26px; height: 26px; font-size: 0.9rem; }
+      .role-name { font-size: 0.75rem; }
+      .role-hint { font-size: 0.58rem; }
+
+      input {
+        font-size: 16px;
+        padding: 0.7rem 0.8rem 0.7rem 2.2rem;
+      }
+
+      .btn-submit { padding: 0.85rem; font-size: 0.85rem; }
+      .btn-ghost-full { padding: 0.75rem; font-size: 0.72rem; }
+
+      .ticker { padding: 0.4rem 0; }
+      .ticker-inner { font-size: 0.58rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="logo">T12<span>no prazo</span></div>
+
+  <div class="left-content">
+    <div class="eyebrow">Gestão de Trabalhos Acadêmicos</div>
+    <h1 class="headline">
+      Nunca perca<br>oque a <span class="accent">T12</span><br>Sempre entrega.
+    </h1>
+    <p class="subtext">
+      Organize suas entregas, provas e projetos em um só lugar.
+    </p>
+
+    <div class="features">
+      <div class="feature-pill"><span class="dot"></span> alertas de prazo</div>
+      <div class="feature-pill"><span class="dot"></span> múltiplas matérias</div>
+      <div class="feature-pill"><span class="dot"></span> progresso visual</div>
+      <div class="feature-pill"><span class="dot"></span> Tarefas da T12</div>
+    </div>
+
+    <div class="roles-info">
+      <div class="roles-info-title"> Níveis de acesso</div>
+      <div class="role-row">
+        <div class="role-badge mod">moderador</div>
+        <div class="role-desc">Acesso total — adiciona, edita e remove tarefas. Gerencia o conteúdo da turma.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-badge aluno">aluno</div>
+        <div class="role-desc">Marca tarefas como concluídas, adiciona notas pessoais e acompanha o progresso.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-footer">© 2025 entregafácil — feito para estudantes</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+  <!-- Success overlay -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-circle">✓</div>
+    <div class="success-text" id="success-text">Bem-vindo de volta!</div>
+    <div class="success-role" id="success-role"></div>
+    <div class="success-sub">Redirecionando para o app…</div>
+  </div>
+
+  <div class="form-header">
+    <div class="form-header-label">// acesse sua conta</div>
+    <div class="form-header-title">Entrar</div>
+    <div class="form-header-sub">Entre para ver suas entregas pendentes.</div>
+  </div>
+
+  <!-- ROLE SELECTOR -->
+  <div class="role-selector">
+    <span class="role-selector-label">Quem é você?</span>
+    <div class="role-options">
+      <div class="role-option" id="opt-aluno" onclick="selectRole('aluno')">
+        <div class="role-icon aluno">🎓</div>
+        <div class="role-text-wrap">
+          <div class="role-name">Aluno</div>
+          <div class="role-hint">Acompanho tarefas</div>
+        </div>
+      </div>
+      <div class="role-option" id="opt-mod" onclick="selectRole('moderador')">
+        <div class="role-icon mod">🛡</div>
+        <div class="role-text-wrap">
+          <div class="role-name">Moderador</div>
+          <div class="role-hint">Gerencio tarefas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Moderador key hint -->
+  <div class="mod-key-hint" id="mod-hint">
+    <span>🔑</span>
+    <span>Moderadores precisam de uma chave de acesso além da senha.</span>
+  </div>
+
+  <!-- Auth Tabs -->
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchTab('login', this)">entrar</button>
+    <button class="auth-tab" onclick="switchTab('cadastro', this)">cadastrar</button>
+  </div>
+
+  <!-- Error message -->
+  <div class="error-msg" id="error-msg">
+    <span>⚠</span>
+    <span id="error-text">E-mail ou senha incorretos.</span>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div id="form-login">
+    <div class="form-group">
+      <label>E-mail</label>
+      <div class="input-wrap">
+        <span class="input-icon">@</span>
+        <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <div class="input-wrap">
+        <span class="input-icon">⌗</span>
+        <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <a href="#" class="forgot">esqueci a senha</a>
+    </div>
+    <!-- Moderador key field (hidden by default) -->
+    <div class="form-group" id="mod-key-group" style="display:none">
+      <label>Chave de moderador</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔑</span>
+        <input type="password" id="login-modkey" placeholder="chave secreta de acesso"/>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="btn-login" onclick="handleLogin()">Entrar no app →</button>
+
+    <div class="or-divider">ou</div>
+    <button class="btn-ghost-full" onclick="handleGuest()">→ continuar como visitante (aluno)</button>
+
+    <div class="signup-link">
+      Não tem conta? <a href="#" onclick="switchTab('cadastro', document.querySelectorAll('.auth-tab')[1]);return false;">Cadastre-se grátis</a>
+    </div>
+  </div>
+
+  <!-- CADASTRO FORM -->
+  <div id="form-cadastro" style="display:none">
+    <div class="form-group">
+      <label>Nome</label>
+      <div class="input-wrap">
+        <span class="input-icon">✦</span>
+        <input type="text" id="cad-nome" placeholder="Seu nome"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <div class="input-wrap">
+        <span class="input-icon">@</span>
+        <input type="email" id="cad-email" placeholder="seu@email.com"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <div class="input-wrap">
+        <span class="input-icon">⌗</span>
+        <input type="password" id="cad-senha" placeholder="mín. 6 caracteres"/>
+      </div>
+    </div>
+    <!-- Moderador key field for cadastro (hidden by default) -->
+    <div class="form-group" id="mod-key-group-cad" style="display:none">
+      <label>Chave de moderador</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔑</span>
+        <input type="password" id="cad-modkey" placeholder="chave secreta de acesso"/>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="btn-cadastro" onclick="handleCadastro()">Criar conta →</button>
+
+    <div class="signup-link" style="margin-top:1.2rem">
+      Já tem conta? <a href="#" onclick="switchTab('login', document.querySelectorAll('.auth-tab')[0]);return false;">Entrar</a>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>●</span> prazo amanhã: lista 5 cálculo II &nbsp;
+    <span>●</span> urgente: relatório de lab — circuitos &nbsp;
+    <span>●</span> seminário de algoritmos em 7 dias &nbsp;
+    <span>●</span> projeto final bd em 14 dias &nbsp;
+    <span>●</span> prazo amanhã: lista 5 cálculo II &nbsp;
+    <span>●</span> urgente: relatório de lab — circuitos &nbsp;
+    <span>●</span> seminário de algoritmos em 7 dias &nbsp;
+    <span>●</span> projeto final bd em 14 dias &nbsp;
+  </div>
+</div>
+
+<script>
+  // ─── CONFIG ─────────────────────────────────────────────────────────────────
+  // Chave secreta do moderador — altere para algo seguro em produção
+  const MOD_SECRET_KEY = 'mod@entregafacil2025';
+
+  // ─── STATE ──────────────────────────────────────────────────────────────────
+  let roleAtivo = 'aluno'; // 'aluno' | 'moderador'
+
+  // If already logged in, skip
+  if (sessionStorage.getItem('ef_session')) {
+    window.location.href = 'index.html';
+  }
+
+  // ─── ROLE SELECTOR ──────────────────────────────────────────────────────────
+  function selectRole(role) {
+    roleAtivo = role;
+
+    document.getElementById('opt-aluno').className = 'role-option' + (role === 'aluno' ? ' selected-aluno' : '');
+    document.getElementById('opt-mod').className   = 'role-option' + (role === 'moderador' ? ' selected-mod' : '');
+
+    const modHint   = document.getElementById('mod-hint');
+    const modGroup  = document.getElementById('mod-key-group');
+    const modGroupC = document.getElementById('mod-key-group-cad');
+
+    if (role === 'moderador') {
+      modHint.classList.add('show');
+      modGroup.style.display  = 'block';
+      modGroupC.style.display = 'block';
+    } else {
+      modHint.classList.remove('show');
+      modGroup.style.display  = 'none';
+      modGroupC.style.display = 'none';
+    }
+    hideError();
+  }
+
+  // Select aluno by default on load
+  selectRole('aluno');
+
+  // ─── TABS ───────────────────────────────────────────────────────────────────
+  function switchTab(tab, el) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('form-login').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('form-cadastro').style.display = tab === 'cadastro' ? 'block' : 'none';
+    hideError();
+  }
+
+  // ─── ERROR ───────────────────────────────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    document.getElementById('error-text').textContent = msg;
+    el.classList.add('show');
+  }
+  function hideError() {
+    document.getElementById('error-msg').classList.remove('show');
+  }
+
+  // ─── SESSION ─────────────────────────────────────────────────────────────────
+  function saveSession(nome, email, role) {
+    sessionStorage.setItem('ef_session', JSON.stringify({ nome, email, role }));
+  }
+
+  function showSuccess(nome, email, role) {
+    saveSession(nome, email, role);
+    const overlay = document.getElementById('success-overlay');
+    const roleEl  = document.getElementById('success-role');
+    document.getElementById('success-text').textContent = `Bem-vindo${role === 'moderador' ? ', moderador' : ''}, ${nome}!`;
+    roleEl.textContent = role === 'moderador' ? '🛡 Acesso moderador' : '🎓 Acesso aluno';
+    roleEl.className   = 'success-role ' + (role === 'moderador' ? 'mod' : 'aluno');
+    overlay.classList.add('show');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1800);
+  }
+
+  // ─── LOGIN ───────────────────────────────────────────────────────────────────
+  function handleLogin() {
+    const email  = document.getElementById('login-email').value.trim();
+    const senha  = document.getElementById('login-senha').value;
+    const modkey = document.getElementById('login-modkey').value;
+    hideError();
+
+    if (!email || !senha) { showError('Preencha e-mail e senha.'); return; }
+    if (!email.includes('@')) { showError('E-mail inválido.'); return; }
+    if (senha.length < 6) { showError('Senha muito curta.'); return; }
+
+    if (roleAtivo === 'moderador') {
+      if (!modkey) { showError('Informe a chave de moderador.'); return; }
+      if (modkey !== MOD_SECRET_KEY) { showError('Chave de moderador inválida.'); return; }
+    }
+
+    const btn = document.getElementById('btn-login');
+    btn.textContent = 'Entrando…';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const nome = email.split('@')[0];
+      showSuccess(nome, email, roleAtivo);
+    }, 900);
+  }
+
+  // ─── CADASTRO ────────────────────────────────────────────────────────────────
+  function handleCadastro() {
+    const nome   = document.getElementById('cad-nome').value.trim();
+    const email  = document.getElementById('cad-email').value.trim();
+    const senha  = document.getElementById('cad-senha').value;
+    const modkey = document.getElementById('cad-modkey').value;
+    hideError();
+
+    if (!nome) { showError('Informe seu nome.'); return; }
+    if (!email || !email.includes('@')) { showError('E-mail inválido.'); return; }
+    if (senha.length < 6) { showError('A senha precisa ter pelo menos 6 caracteres.'); return; }
+
+    if (roleAtivo === 'moderador') {
+      if (!modkey) { showError('Informe a chave de moderador.'); return; }
+      if (modkey !== MOD_SECRET_KEY) { showError('Chave de moderador inválida.'); return; }
+    }
+
+    const btn = document.getElementById('btn-cadastro');
+    btn.textContent = 'Criando conta…';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      showSuccess(nome, email, roleAtivo);
+    }, 900);
+  }
+
+  // ─── GUEST ───────────────────────────────────────────────────────────────────
+  function handleGuest() {
+    saveSession('visitante', '', 'aluno');
+    window.location.href = 'index.html';
+  }
+
+  // ─── ENTER KEY ───────────────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const loginVisible = document.getElementById('form-login').style.display !== 'none';
+      if (loginVisible) handleLogin();
+      else handleCadastro();
+    }
+  });
+</script>
+</body>
+</html>

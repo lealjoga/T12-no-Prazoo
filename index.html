@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>T12 no prazo — Gestão de Trabalhos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ── ROLE BADGE IN HEADER ── */
+    .role-chip {
+      font-size: 0.6rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .role-chip.mod   { background: rgba(200,241,53,0.12); color: #c8f135; border: 1px solid rgba(200,241,53,0.3); }
+    .role-chip.aluno { background: rgba(91,141,238,0.12); color: #5b8dee; border: 1px solid rgba(91,141,238,0.3); }
+
+    /* ── MOBILE NAV BOTTOM BAR ── */
+    .mobile-nav {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(14,14,17,0.97);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+        z-index: 150;
+        padding: 0.5rem 0 0.6rem;
+      }
+      .mobile-nav-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        font-size: 0.55rem;
+        cursor: pointer;
+        padding: 0.3rem 0;
+        transition: color 0.15s;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .mobile-nav-btn .nav-icon { font-size: 1.1rem; line-height: 1; }
+      .mobile-nav-btn.active,
+      .mobile-nav-btn:hover { color: var(--accent); }
+
+      /* Push content above bottom nav */
+      body { padding-bottom: 60px; }
+
+      /* Sidebar becomes a bottom sheet */
+      .sidebar {
+        display: none;
+        position: fixed;
+        bottom: 60px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        z-index: 140;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 1.5rem 1.2rem 2rem;
+        gap: 1.5rem;
+        flex-direction: column;
+        animation: slideUp 0.3s ease both;
+      }
+      .sidebar.mobile-open { display: flex; }
+      @keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to   { transform: translateY(0); opacity: 1; }
+      }
+
+      /* Sheet drag handle */
+      .sidebar::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        margin: 0 auto 0.5rem;
+        flex-shrink: 0;
+      }
+
+      main {
+        display: block;
+      }
+    }
+
+    /* ── LOCKED OVERLAY for sidebar form (aluno) ── */
+    .locked-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(14,14,17,0.82);
+      backdrop-filter: blur(3px);
+      border-radius: 12px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .locked-icon { font-size: 1.6rem; }
+    .locked-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f0f0f5;
+    }
+    .locked-sub { font-size: 0.68rem; color: #7a7a8e; line-height: 1.5; }
+
+    /* Position context for form-block */
+    .form-block { position: relative; }
+
+    /* ── ALUNO NOTES PANEL ── */
+    .aluno-notes-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem;
+    }
+    .aluno-notes-block .form-title { color: #5b8dee; }
+    .aluno-notes-block textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .btn-add-aluno {
+      width: 100%;
+      background: rgba(91,141,238,0.15);
+      color: #5b8dee;
+      border: 1px solid rgba(91,141,238,0.35);
+      border-radius: 7px;
+      padding: 0.65rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-add-aluno:hover { background: rgba(91,141,238,0.25); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">T12<span>No prazo</span></div>
+  <div class="header-right">
+    <span style="font-size:0.72rem;color:var(--muted)" id="semestre-label">2025.1</span>
+    <span style="font-size:0.72rem;color:var(--muted)" id="user-label"></span>
+    <span class="role-chip" id="role-chip"></span>
+    <button class="btn btn-ghost" onclick="exportar()">↓ exportar</button>
+    <!-- Only shown for moderador -->
+    <button class="btn btn-primary mod-only" id="btn-nova" onclick="document.getElementById('nome').focus()" style="display:none">+ nova entrega</button>
+    <button class="btn btn-ghost" onclick="logout()" title="Sair" style="padding:0.5rem 0.75rem">⏻</button>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-card">
+    <span class="stat-label">total de trabalhos</span>
+    <span class="stat-value blue" id="stat-total">0</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">urgentes (≤3 dias)</span>
+    <span class="stat-value red" id="stat-urgente">0</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">pendentes</span>
+    <span class="stat-value yellow" id="stat-pendente">0</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">concluídos</span>
+    <span class="stat-value green" id="stat-concluido">0</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <!-- TASK LIST -->
+  <div class="task-area">
+    <div class="section-header">
+      <span class="section-title">Entregas</span>
+      <span style="font-size:0.72rem;color:var(--muted)" id="count-label">0 trabalhos</span>
+    </div>
+    <div class="filter-tabs">
+      <button class="tab active" onclick="filtrar('todos', this)">todos</button>
+      <button class="tab" onclick="filtrar('urgente', this)">urgentes</button>
+      <button class="tab" onclick="filtrar('pendente', this)">pendentes</button>
+      <button class="tab" onclick="filtrar('concluido', this)">concluídos</button>
+      <button class="tab" onclick="filtrar('entregue', this)">entregues</button>
+    </div>
+    <div class="task-list" id="task-list">
+      <div class="empty">Nenhum trabalho cadastrado ainda.<br>Adicione sua primeira entrega →</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- ADD FORM (moderador only — with lock overlay for alunos) -->
+    <div class="form-block" id="form-block">
+      <!-- Lock overlay injected by JS for alunos -->
+      <div class="form-title">// adicionar entrega</div>
+      <div class="form-group">
+        <label>Nome do trabalho</label>
+        <input type="text" id="nome" placeholder="ex: Relatório de Química"/>
+      </div>
+      <div class="form-group">
+        <label>Matéria / Disciplina</label>
+        <input type="text" id="materia" placeholder="ex: Cálculo I"/>
+      </div>
+      <div class="form-group">
+        <label>Data de entrega</label>
+        <input type="date" id="data"/>
+      </div>
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="tipo">
+          <option value="Trabalho">Trabalho</option>
+          <option value="Prova">Prova</option>
+          <option value="Seminário">Seminário</option>
+          <option value="Projeto">Projeto</option>
+          <option value="Relatório">Relatório</option>
+          <option value="Lista">Lista de exercícios</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notas (opcional)</label>
+        <textarea id="notas" placeholder="Detalhes, requisitos..."></textarea>
+      </div>
+      <button class="btn-add" onclick="adicionarTrabalho()">Adicionar entrega</button>
+    </div>
+
+    <!-- ALUNO NOTES BLOCK (aluno only) — hidden by default, shown by JS -->
+    <div class="aluno-notes-block" id="aluno-notes-block" style="display:none">
+      <div class="form-title">// suas anotações</div>
+      <div class="form-group" style="margin-bottom:0.5rem">
+        <label>Nota pessoal rápida</label>
+        <textarea id="aluno-nota-texto" placeholder="Escreva um lembrete, dica ou comentário..."></textarea>
+      </div>
+      <button class="btn-add-aluno" onclick="salvarNotaAluno()">Salvar anotação</button>
+      <div id="aluno-notas-list" style="margin-top:1rem"></div>
+    </div>
+
+    <!-- PROGRESSO -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">progresso geral</span>
+        <span class="progress-pct" id="pct-label">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- PRÓXIMAS -->
+    <div class="upcoming-block">
+      <div class="upcoming-title">// próximas entregas</div>
+      <div id="upcoming-list">
+        <span style="font-size:0.75rem;color:var(--muted)">nenhuma entrega cadastrada</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL DETALHE -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="m-nome">—</div>
+        <div style="margin-top:0.3rem" id="m-tag"></div>
+      </div>
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-detail">
+      <div class="modal-detail-label">Matéria</div>
+      <div class="modal-detail-val" id="m-materia">—</div>
+    </div>
+    <div class="modal-detail">
+      <div class="modal-detail-label">Tipo</div>
+      <div class="modal-detail-val" id="m-tipo">—</div>
+    </div>
+    <div class="modal-detail">
+      <div class="modal-detail-label">Data de entrega</div>
+      <div class="modal-detail-val" id="m-data">—</div>
+    </div>
+    <div class="modal-detail">
+      <div class="modal-detail-label">Notas</div>
+      <div class="modal-detail-val" id="m-notas" style="color:var(--muted)">—</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-success" id="m-btn-concluir" onclick="modalConcluir()">✓ marcar concluído</button>
+      <button class="btn btn-ghost" id="m-btn-entregar" onclick="modalEntregar()">↑ marcar entregue</button>
+      <!-- DELETE only for moderador -->
+      <button class="btn btn-danger mod-action" id="m-btn-deletar" onclick="modalDeletar()">✕ remover</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Ação realizada.</span>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-btn active" id="nav-list" onclick="mobileNav('list')">
+    <span class="nav-icon">📋</span>
+    <span>Tarefas</span>
+  </button>
+  <button class="mobile-nav-btn mod-only" id="nav-add" onclick="mobileNav('add')" style="display:none">
+    <span class="nav-icon">＋</span>
+    <span>Adicionar</span>
+  </button>
+  <button class="mobile-nav-btn" id="nav-progress" onclick="mobileNav('progress')">
+    <span class="nav-icon">📊</span>
+    <span>Progresso</span>
+  </button>
+  <button class="mobile-nav-btn" id="nav-export" onclick="exportar()">
+    <span class="nav-icon">↓</span>
+    <span>Exportar</span>
+  </button>
+  <button class="mobile-nav-btn" id="nav-sair" onclick="logout()">
+    <span class="nav-icon">⏻</span>
+    <span>Sair</span>
+  </button>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // ─── SESSION & ROLE GUARD ──────────────────────────────────────────────────
+  const session = JSON.parse(sessionStorage.getItem('ef_session') || 'null');
+  if (!session) {
+    window.location.href = 'login.html';
+  }
+
+  const isMod = session && session.role === 'moderador';
+
+  // User label
+  const userLabel = document.getElementById('user-label');
+  if (userLabel && session.nome) userLabel.textContent = session.nome;
+
+  // Role chip
+  const roleChip = document.getElementById('role-chip');
+  if (roleChip) {
+    roleChip.textContent = isMod ? '🛡 moderador' : '🎓 aluno';
+    roleChip.className = 'role-chip ' + (isMod ? 'mod' : 'aluno');
+  }
+
+  // ─── APPLY PERMISSIONS ────────────────────────────────────────────────────
+  if (isMod) {
+    // Show "nova entrega" button
+    document.getElementById('btn-nova').style.display = '';
+    // Show delete button in modal
+    document.getElementById('m-btn-deletar').style.display = '';
+  } else {
+    // ALUNO: lock the add-form with overlay
+    const formBlock = document.getElementById('form-block');
+    const overlay = document.createElement('div');
+    overlay.className = 'locked-overlay';
+    overlay.innerHTML = `
+      <div class="locked-icon">🔒</div>
+      <div class="locked-title">Apenas moderadores</div>
+      <div class="locked-sub">Somente moderadores podem adicionar ou remover tarefas.</div>
+    `;
+    formBlock.appendChild(overlay);
+
+    // Show aluno notes block
+    document.getElementById('aluno-notes-block').style.display = 'block';
+
+    // Hide delete button
+    document.getElementById('m-btn-deletar').style.display = 'none';
+  }
+
+  // Show mod nav button
+  if (isMod) {
+    const navAdd = document.getElementById('nav-add');
+    if (navAdd) navAdd.style.display = '';
+  }
+
+  // ─── MOBILE NAV ───────────────────────────────────────────────────────────
+  function mobileNav(section) {
+    const sidebar = document.querySelector('.sidebar');
+    const isMobile = window.innerWidth <= 600;
+    if (!isMobile) return;
+
+    // Update active state
+    document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+    const btnMap = { list: 'nav-list', add: 'nav-add', progress: 'nav-progress' };
+    if (btnMap[section]) document.getElementById(btnMap[section])?.classList.add('active');
+
+    if (section === 'list') {
+      sidebar.classList.remove('mobile-open');
+      document.querySelector('.task-area').style.display = 'block';
+      document.getElementById('nav-list').classList.add('active');
+    } else {
+      // Show sidebar as bottom sheet and scroll to relevant part
+      sidebar.classList.add('mobile-open');
+      document.querySelector('.task-area').style.display = 'block';
+
+      if (section === 'add') {
+        sidebar.querySelector('#form-block, .aluno-notes-block')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'progress') {
+        sidebar.querySelector('.progress-section')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+
+  // Close sidebar when tapping outside
+  document.addEventListener('click', e => {
+    const sidebar = document.querySelector('.sidebar');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (sidebar?.classList.contains('mobile-open') &&
+        !sidebar.contains(e.target) &&
+        !mobileNav?.contains(e.target)) {
+      sidebar.classList.remove('mobile-open');
+      document.getElementById('nav-list')?.classList.add('active');
+    }
+  });
+
+  // ─── LOGOUT ───────────────────────────────────────────────────────────────
+  function logout() {
+    sessionStorage.removeItem('ef_session');
+    window.location.href = 'login.html';
+  }
+
+  // ─── ALUNO NOTES ──────────────────────────────────────────────────────────
+  function salvarNotaAluno() {
+    const texto = document.getElementById('aluno-nota-texto').value.trim();
+    if (!texto) { mostrarToast('Escreva algo antes de salvar.'); return; }
+
+    const notas = JSON.parse(localStorage.getItem('ef_aluno_notas') || '[]');
+    notas.unshift({ id: Date.now(), texto, criadoEm: new Date().toLocaleString('pt-BR') });
+    localStorage.setItem('ef_aluno_notas', JSON.stringify(notas));
+
+    document.getElementById('aluno-nota-texto').value = '';
+    renderNotasAluno();
+    mostrarToast('Anotação salva!');
+  }
+
+  function renderNotasAluno() {
+    const lista = document.getElementById('aluno-notas-list');
+    if (!lista) return;
+    const notas = JSON.parse(localStorage.getItem('ef_aluno_notas') || '[]');
+    if (notas.length === 0) {
+      lista.innerHTML = '<span style="font-size:0.7rem;color:var(--muted)">Nenhuma anotação ainda.</span>';
+      return;
+    }
+    lista.innerHTML = notas.slice(0, 5).map(n => `
+      <div style="border-top:1px solid var(--border);padding:0.6rem 0;display:flex;gap:0.5rem;align-items:flex-start">
+        <div style="flex:1">
+          <div style="font-size:0.75rem;line-height:1.5">${n.texto}</div>
+          <div style="font-size:0.6rem;color:var(--muted);margin-top:0.2rem">${n.criadoEm}</div>
+        </div>
+        <button onclick="deletarNotaAluno(${n.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.75rem;padding:0.1rem 0.3rem;transition:color 0.15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function deletarNotaAluno(id) {
+    let notas = JSON.parse(localStorage.getItem('ef_aluno_notas') || '[]');
+    notas = notas.filter(n => n.id !== id);
+    localStorage.setItem('ef_aluno_notas', JSON.stringify(notas));
+    renderNotasAluno();
+  }
+
+  // Init notes render for aluno
+  if (!isMod) renderNotasAluno();
+</script>
+</body>
+</html>
